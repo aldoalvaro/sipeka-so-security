@@ -25,13 +25,12 @@ class User extends Authenticatable
         'remember_token',
     ];
 
-    /**
-     * Laravel 10 hanya membaca properti $casts (method casts() baru dikenal di Laravel 11),
-     * sehingga sebelumnya password tersimpan plaintext (cacat D-02 / CWE-256).
-     */
-    protected $casts = [
-        'password' => 'hashed',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'password' => 'hashed',
+        ];
+    }
 
     public function isManager(): bool
     {

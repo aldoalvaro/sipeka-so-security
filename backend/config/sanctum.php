@@ -46,8 +46,7 @@ return [
     |
     */
 
-    // Token kedaluwarsa otomatis (menit). Default 480 menit = 8 jam kerja.
-    'expiration' => env('SANCTUM_EXPIRATION', 480),
+    'expiration' => null,
 
     /*
     |--------------------------------------------------------------------------
