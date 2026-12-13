@@ -26,33 +26,38 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 
-    // Dashboard - data ringkasan untuk tampilan utama
+    // ---------- Dapat diakses manager dan karyawan ----------
     Route::get('/dashboard', [DashboardController::class, 'index']);
 
-    // Master data
-    Route::apiResource('karyawan', KaryawanController::class);
-    Route::apiResource('layanan', LayananController::class);
-    Route::apiResource('bahan', BahanController::class);
+    // Data referensi (baca saja) untuk form transaksi & penggunaan bahan
+    Route::apiResource('layanan', LayananController::class)->only(['index', 'show']);
+    Route::apiResource('bahan', BahanController::class)->only(['index', 'show']);
 
-    // Transaksi & operasional
+    // Operasional harian karyawan (KF05, KF06)
     Route::apiResource('transaksi', TransaksiController::class);
     Route::apiResource('penggunaan-bahan', PenggunaanBahanController::class);
-    Route::apiResource('pengeluaran', PengeluaranController::class);
 
-    // Poin & gaji
-    Route::apiResource('poin-gaji', PoinGajiController::class);
+    // Karyawan melihat poin dan tugasnya, serta memperbarui status tugas (KF13, KF14)
+    Route::apiResource('poin-gaji', PoinGajiController::class)->only(['index', 'show']);
+    Route::apiResource('tugas', TugasController::class)->only(['index', 'show', 'update']);
 
-    // Tugas karyawan
-    Route::apiResource('tugas', TugasController::class);
-
-    // Notifikasi & backup
     Route::apiResource('notifikasi', NotifikasiController::class);
-    Route::apiResource('backup', BackupController::class);
-    Route::get('/backup/{backup}/download', [BackupController::class, 'download']);
 
-    // Laporan
-    Route::get('/laporan/pemasukan', [LaporanPemasukanController::class, 'index']);
-    Route::get('/laporan/pengeluaran', [LaporanPengeluaranController::class, 'index']);
-    Route::get('/laporan/stok', [LaporanStokController::class, 'index']);
+    // ---------- Khusus manager (KnF12, cacat D-01) ----------
+    Route::middleware('role.manager')->group(function () {
+        Route::apiResource('karyawan', KaryawanController::class);
+        Route::apiResource('layanan', LayananController::class)->only(['store', 'update', 'destroy']);
+        Route::apiResource('bahan', BahanController::class)->only(['store', 'update', 'destroy']);
+        Route::apiResource('pengeluaran', PengeluaranController::class);
+        Route::apiResource('poin-gaji', PoinGajiController::class)->only(['store', 'update', 'destroy']);
+        Route::apiResource('tugas', TugasController::class)->only(['store', 'destroy']);
+
+        Route::apiResource('backup', BackupController::class);
+        Route::get('/backup/{backup}/download', [BackupController::class, 'download']);
+
+        Route::get('/laporan/pemasukan', [LaporanPemasukanController::class, 'index']);
+        Route::get('/laporan/pengeluaran', [LaporanPengeluaranController::class, 'index']);
+        Route::get('/laporan/stok', [LaporanStokController::class, 'index']);
+    });
 
 });
